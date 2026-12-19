@@ -91,6 +91,7 @@
 .cal-module .wb-head .src{border:1px solid #c9b894;border-radius:999px;padding:.05rem .65rem;margin-right:.6rem}
 .cal-module .wb-text{color:#4a4238;line-height:1.9;white-space:pre-wrap;word-break:break-word}
 .cal-module .wb-empty{color:#9a8d78}
+.cal-module .wb-video{width:100%;max-width:520px;height:auto;display:block;margin:.8rem auto;border:1px solid #e3dac8;background:#000}
 .cal-module .wb-note{color:#9a8d78;font-size:.92rem;letter-spacing:.06em;padding:.8rem 0;border-top:1px solid #efe8d8}
 </style>
 <link rel="preload" as="image" href="/map_preview_s.jpg" fetchpriority="high">
@@ -159,8 +160,9 @@ function entryHtml(e){
   var text=cleanText(e.text).trim();
   var body=text?esc(text):'<span class="wb-empty">（图片微博）</span>';
   var imgs=(e.images&&e.images.length)?'<div class="wb-imgs">'+e.images.map(function(u){return '<img src="'+esc(u)+'" loading="eager" decoding="async" alt="">'}).join('')+'</div>':'';
+  var vids=(e.videos&&e.videos.length)?e.videos.map(function(v){return '<video class="wb-video" controls preload="none" playsinline'+(v.poster?' poster="'+esc(v.poster)+'"':'')+' src="'+esc(v.src)+'"></video>'}).join(''):'';
   return '<div class="wb-entry"><div class="wb-head"><span class="src">'+esc(e.source)+'</span>'+esc(displayTime(e.time))+'</div>'
-    +'<div class="wb-text">'+body+'</div>'+imgs+'</div>';
+    +'<div class="wb-text">'+body+'</div>'+imgs+vids+'</div>';
 }
 /*PURE-END*/
 const byDate={};EVENTS.forEach(e=>{(byDate[e.date]=byDate[e.date]||[]).push(e)});
@@ -187,7 +189,7 @@ function loadYear(y){
   if(yearCache[y])return Promise.resolve(yearCache[y]);
   if(yearPending[y])return yearPending[y];
   delete yearError[y];
-  yearPending[y]=fetch('/data/'+y+'.json?v=20261219f')
+  yearPending[y]=fetch('/data/'+y+'.json?v=20261219g')
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
     .then(function(rows){yearCache[y]=rows;delete yearPending[y];return rows})
     .catch(function(err){delete yearPending[y];yearError[y]=true;throw err});
