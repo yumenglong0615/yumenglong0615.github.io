@@ -174,7 +174,7 @@ let cur=new Date(2024,11,1),sel=null;
 const yearCache={};   // year -> rows array (loaded)
 const yearPending={}; // year -> Promise
 const yearError={};   // year -> true
-let loadToken=0;
+const loadTokens={}; // year -> latest ensureYear token for that year
 function clampCur(){
   if(cur.getFullYear()<MIN_Y||(cur.getFullYear()===MIN_Y&&cur.getMonth()<MIN_M))cur=new Date(MIN_Y,MIN_M,1);
   if(cur.getFullYear()>MAX_Y||(cur.getFullYear()===MAX_Y&&cur.getMonth()>MAX_M))cur=new Date(MAX_Y,MAX_M,1);
@@ -189,7 +189,7 @@ function loadYear(y){
   if(yearCache[y])return Promise.resolve(yearCache[y]);
   if(yearPending[y])return yearPending[y];
   delete yearError[y];
-  yearPending[y]=fetch('/data/'+y+'.json?v=20261220b')
+  yearPending[y]=fetch('/data/'+y+'.json?v=20261220c',{cache:'no-cache'})
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
     .then(function(rows){yearCache[y]=rows;delete yearPending[y];return rows})
     .catch(function(err){delete yearPending[y];yearError[y]=true;throw err});
@@ -198,18 +198,22 @@ function loadYear(y){
 function ensureYear(y){
   if(!DATA_YEARS.includes(y)){setStatus('');return}
   if(yearCache[y]){setStatus('');return}
-  const token=++loadToken;
+  const token=(loadTokens[y]=(loadTokens[y]||0)+1);
   setStatus('正在加载 '+y+' 年的记录…');
   loadYear(y).then(function(){
-    if(token!==loadToken)return;
-    setStatus('');render();
-    if(sel&&+sel.slice(0,4)===y)show(sel,false,true);
+    if(token!==loadTokens[y])return;
+    if(cur.getFullYear()===y){setStatus('');render()}
+    // Only refresh the panel if the user is still looking at that selected day;
+    // otherwise a late load would yank the calendar back to an old month.
+    if(sel&&+sel.slice(0,4)===y&&cur.getFullYear()===y&&cur.getMonth()===+sel.slice(5,7)-1)show(sel,false,true);
   }).catch(function(){
-    if(token!==loadToken)return;
-    setStatus(y+' 年的记录加载失败，精选内容仍可查看。<button type="button" id="cal-retry">重试</button>');
-    const b=document.getElementById('cal-retry');
-    if(b)b.onclick=function(){ensureYear(y);if(sel)show(sel,false,true)};
-    if(sel&&+sel.slice(0,4)===y)show(sel,false,true);
+    if(token!==loadTokens[y])return;
+    if(cur.getFullYear()===y){
+      setStatus(y+' 年的记录加载失败，精选内容仍可查看。<button type="button" id="cal-retry">重试</button>');
+      const b=document.getElementById('cal-retry');
+      if(b)b.onclick=function(){ensureYear(y);if(sel)show(sel,false,true)};
+    }
+    if(sel&&+sel.slice(0,4)===y&&cur.getFullYear()===y&&cur.getMonth()===+sel.slice(5,7)-1)show(sel,false,true);
   });
 }
 function render(){
@@ -284,7 +288,7 @@ document.getElementById('cal-nm').onclick=()=>{cur.setMonth(cur.getMonth()+1);re
 document.getElementById('cal-py').onclick=()=>{cur.setFullYear(cur.getFullYear()-1);render();ensureYear(cur.getFullYear())};
 document.getElementById('cal-ny').onclick=()=>{cur.setFullYear(cur.getFullYear()+1);render();ensureYear(cur.getFullYear())};
 ys.onchange=()=>{cur.setFullYear(+ys.value);render();ensureYear(cur.getFullYear())};
-ms.onchange=()=>{cur.setMonth(+ms.value);render()};
+ms.onchange=()=>{cur.setMonth(+ms.value);render();ensureYear(cur.getFullYear())};
 document.getElementById('cal-birth').onclick=()=>{cur=new Date(MIN_Y,MIN_M,1);show(MIN_DATE)};
 document.getElementById('cal-today').onclick=()=>{show(LATEST_DATE)};
 render();show('2024-12-31',false);
