@@ -168,7 +168,7 @@ function entryHtml(e){
 const byDate={};EVENTS.forEach(e=>{(byDate[e.date]=byDate[e.date]||[]).push(e)});
 const MIN_Y=1988,MIN_M=5,MIN_DATE='1988-06-15';
 const MAX_Y=2025,MAX_M=11; // no records after 2025-09-16; no empty 2026
-const DATA_YEARS=[2019,2020,2021,2024,2025];
+const DATA_YEARS=[2018,2019,2020,2021,2022,2023,2024,2025];
 const LATEST_DATE='2025-09-16'; // max date across featured + all 2770 weibo records
 let cur=new Date(2024,11,1),sel=null;
 const yearCache={};   // year -> rows array (loaded)
@@ -189,7 +189,7 @@ function loadYear(y){
   if(yearCache[y])return Promise.resolve(yearCache[y]);
   if(yearPending[y])return yearPending[y];
   delete yearError[y];
-  yearPending[y]=fetch('/data/'+y+'.json?v=20261220c',{cache:'no-cache'})
+  yearPending[y]=fetch('/data/'+y+'.json?v=20261220d',{cache:'no-cache'})
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
     .then(function(rows){yearCache[y]=rows;delete yearPending[y];return rows})
     .catch(function(err){delete yearPending[y];yearError[y]=true;throw err});
