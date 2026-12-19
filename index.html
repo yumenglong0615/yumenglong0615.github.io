@@ -158,7 +158,7 @@ function latestDate(featured,rows){
 }
 function entryHtml(e){
   var text=cleanText(e.text).trim();
-  var body=text?esc(text):'<span class="wb-empty">（图片微博）</span>';
+  var body=text?esc(text):'<span class="wb-empty">（'+esc(e.source||'图片')+'图片）</span>';
   var imgs=(e.images&&e.images.length)?'<div class="wb-imgs">'+e.images.map(function(u){return '<img src="'+esc(u)+'" loading="eager" decoding="async" alt="">'}).join('')+'</div>':'';
   var vids=(e.videos&&e.videos.length)?e.videos.map(function(v){return '<video class="wb-video" controls preload="none" playsinline'+(v.poster?' poster="'+esc(v.poster)+'"':'')+' src="'+esc(v.src)+'"></video>'}).join(''):'';
   return '<div class="wb-entry"><div class="wb-head"><span class="src">'+esc(e.source)+'</span>'+esc(displayTime(e.time))+'</div>'
@@ -168,7 +168,7 @@ function entryHtml(e){
 const byDate={};EVENTS.forEach(e=>{(byDate[e.date]=byDate[e.date]||[]).push(e)});
 const MIN_Y=1988,MIN_M=5,MIN_DATE='1988-06-15';
 const MAX_Y=2025,MAX_M=11; // no records after 2025-09-16; no empty 2026
-const DATA_MIN_Y=2024,DATA_MAX_Y=2025;
+const DATA_YEARS=[2019,2020,2021,2024,2025];
 const LATEST_DATE='2025-09-16'; // max date across featured + all 2770 weibo records
 let cur=new Date(2024,11,1),sel=null;
 const yearCache={};   // year -> rows array (loaded)
@@ -185,28 +185,28 @@ for(let m=1;m<=12;m++){let o=document.createElement('option');o.value=m-1;o.text
 function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function setStatus(html){document.getElementById('cal-status').innerHTML=html||''}
 function loadYear(y){
-  if(y<DATA_MIN_Y||y>DATA_MAX_Y)return Promise.resolve([]);
+  if(!DATA_YEARS.includes(y))return Promise.resolve([]);
   if(yearCache[y])return Promise.resolve(yearCache[y]);
   if(yearPending[y])return yearPending[y];
   delete yearError[y];
-  yearPending[y]=fetch('/data/'+y+'.json?v=20261220a')
+  yearPending[y]=fetch('/data/'+y+'.json?v=20261220b')
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
     .then(function(rows){yearCache[y]=rows;delete yearPending[y];return rows})
     .catch(function(err){delete yearPending[y];yearError[y]=true;throw err});
   return yearPending[y];
 }
 function ensureYear(y){
-  if(y<DATA_MIN_Y||y>DATA_MAX_Y){setStatus('');return}
+  if(!DATA_YEARS.includes(y)){setStatus('');return}
   if(yearCache[y]){setStatus('');return}
   const token=++loadToken;
-  setStatus('正在加载 '+y+' 年的微博记录…');
+  setStatus('正在加载 '+y+' 年的记录…');
   loadYear(y).then(function(){
     if(token!==loadToken)return;
     setStatus('');render();
     if(sel&&+sel.slice(0,4)===y)show(sel,false,true);
   }).catch(function(){
     if(token!==loadToken)return;
-    setStatus(y+' 年的微博记录加载失败，精选内容仍可查看。<button type="button" id="cal-retry">重试</button>');
+    setStatus(y+' 年的记录加载失败，精选内容仍可查看。<button type="button" id="cal-retry">重试</button>');
     const b=document.getElementById('cal-retry');
     if(b)b.onclick=function(){ensureYear(y);if(sel)show(sel,false,true)};
     if(sel&&+sel.slice(0,4)===y)show(sel,false,true);
@@ -236,7 +236,7 @@ function render(){
    if(ev&&n)mark='<span class="mark both">♥<small>'+esc(ev[0].type)+' · '+n+'条</small></span>';
    else if(ev)mark='<span class="mark">♥<small>'+esc(ev[0].type)+'</small></span>';
    else if(n)mark='<span class="mark weibo">•<small>'+n+'条</small></span>';
-   html+='<td data-d="'+ds+'" class="'+(sel===ds?'sel':'')+'" title="'+ds+(n?' · '+n+' 条微博记录':'')+'"><span class="dnum">'+d+'</span>'+mark+'</td>';
+   html+='<td data-d="'+ds+'" class="'+(sel===ds?'sel':'')+'" title="'+ds+(n?' · '+n+' 条记录':'')+'"><span class="dnum">'+d+'</span>'+mark+'</td>';
    d++;
   }html+='</tr>'}
  document.getElementById('cal-cal').innerHTML=html;
@@ -256,10 +256,10 @@ function show(ds,scroll,fromLoad){
  const ev=byDate[ds],p=document.getElementById('cal-panel');
  let html='';
  if(ev)html+=featuredHtml(ev);
- if(y>=DATA_MIN_Y&&y<=DATA_MAX_Y&&!yearCache[y]){
+ if(DATA_YEARS.includes(y)&&!yearCache[y]){
    html+='<div class="wb-note">'+(yearError[y]
-     ? y+' 年的微博记录加载失败，请点上方「重试」。'
-     : '正在加载这一天的微博记录…')+'</div>';
+     ? y+' 年的记录加载失败，请点上方「重试」。'
+     : '正在加载这一天的记录…')+'</div>';
    if(!ev)html='<h2>'+esc(ds)+'</h2>'+html;
    p.innerHTML=html;
  }else{
@@ -269,10 +269,10 @@ function show(ds,scroll,fromLoad){
    }else{
      if(!ev)html+='<h2>'+esc(ds)+'</h2>';
      if(rows.length){
-       html+='<div class="day-summary">这一天共 '+rows.length+' 条微博记录（于朦胧 / 工作室 / 萌朦小室）</div>'
+       html+='<div class="day-summary">这一天共 '+rows.length+' 条记录（于朦胧 / 工作室 / 萌朦小室）</div>'
          +rows.map(entryHtml).join('');
      }else if(ev){
-       html+='<div class="wb-note">这一天暂无微博原文记录。</div>';
+       html+='<div class="wb-note">这一天暂无原文记录。</div>';
      }
      p.innerHTML=html;
    }
