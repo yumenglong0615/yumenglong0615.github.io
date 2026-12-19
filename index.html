@@ -47,8 +47,10 @@
 .cal-module h2.cal-title{font-size:2rem;letter-spacing:.25em;text-indent:.25em;margin:.8rem 0 .3rem;font-weight:600}
 .cal-module .sub{color:#6f6455;letter-spacing:.15em;font-size:.95rem}
 .cal-module .sky{position:relative;height:118px;overflow:hidden;margin:.6rem 0 0}
-.cal-module .crane{position:absolute;left:-190px;top:2px;width:170px;animation:fly 16s linear infinite}
-.cal-module .crane img{width:100%;animation:bob 1.6s ease-in-out infinite}
+.cal-module .crane{position:absolute;left:-190px;top:2px;width:170px;height:113px;overflow:hidden;animation:fly 16s linear infinite}
+.cal-module .crane .bob{animation:bob 1.6s ease-in-out infinite}
+.cal-module .crane img{width:1530px;max-width:none;height:113px;display:block;animation:trio-frames 1.62s steps(9) infinite}
+@keyframes trio-frames{from{transform:translateX(0)}to{transform:translateX(-1530px)}}
 @keyframes fly{0%{transform:translateX(0)}100%{transform:translateX(1050px)}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
 .cal-module .cloud{position:absolute;color:#e3dac8;font-size:1.6rem;letter-spacing:.5em;animation:drift 26s linear infinite}
@@ -101,7 +103,7 @@
 <h2 class="cal-title">小仙鹤日历</h2>
 <div class="sub">于朦胧的每一天 · 从 1988 年 6 月 15 日起 · 点一个日期，看那天的他</div>
 <div class="sky"><span class="cloud" style="right:12%;top:16px">☁ ☁</span><span class="cloud" style="right:46%;top:56px;animation-duration:34s">☁</span>
-<div class="crane"><img src="trio.svg" width="300" height="199" loading="lazy" decoding="async" alt="小仙鹤"></div></div>
+<div class="crane"><div class="bob"><img src="trio_sprite.svg" width="2700" height="199" decoding="async" alt="三人组"></div></div></div>
 <div class="bar">
 <button id="cal-py">« 上一年</button><button id="cal-pm">‹ 上月</button>
 <span id="cal-ym"></span>
