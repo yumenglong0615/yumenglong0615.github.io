@@ -189,7 +189,7 @@ function loadYear(y){
   if(yearCache[y])return Promise.resolve(yearCache[y]);
   if(yearPending[y])return yearPending[y];
   delete yearError[y];
-  yearPending[y]=fetch('/data/'+y+'.json?v=20261220f',{cache:'no-cache'})
+  yearPending[y]=fetch('/data/'+y+'.json?v=20261221a',{cache:'no-cache'})
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
     .then(function(rows){yearCache[y]=rows;delete yearPending[y];return rows})
     .catch(function(err){delete yearPending[y];yearError[y]=true;throw err});
