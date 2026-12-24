@@ -189,7 +189,7 @@ function loadYear(y){
   if(yearCache[y])return Promise.resolve(yearCache[y]);
   if(yearPending[y])return yearPending[y];
   delete yearError[y];
-  yearPending[y]=fetch('/data/'+y+'.json?v=20261224b',{cache:'no-cache'})
+  yearPending[y]=fetch('/data/'+y+'.json?v=20261225a',{cache:'no-cache'})
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
     .then(function(rows){yearCache[y]=rows;delete yearPending[y];return rows})
     .catch(function(err){delete yearPending[y];yearError[y]=true;throw err});
@@ -273,7 +273,11 @@ function show(ds,scroll,fromLoad){
    }else{
      if(!ev)html+='<h2>'+esc(ds)+'</h2>';
      if(rows.length){
-       html+='<div class="day-summary">这一天共 '+rows.length+' 条记录（于朦胧 / 工作室 / 萌朦小室）</div>'
+       const srcName={'于朦胧微博':'于朦胧','工作室微博':'工作室','萌朦小室微博':'萌朦小室'};
+       const srcOrder=['于朦胧','工作室','萌朦小室','抖音','绿洲','小红书','百家号'];
+       const srcs=[...new Set(rows.map(r=>srcName[r.source]||r.source))]
+         .sort((a,b)=>(srcOrder.indexOf(a)<0?99:srcOrder.indexOf(a))-(srcOrder.indexOf(b)<0?99:srcOrder.indexOf(b)));
+       html+='<div class="day-summary">这一天共 '+rows.length+' 条记录（'+srcs.join(' / ')+'）</div>'
          +rows.map(entryHtml).join('');
      }else if(ev){
        html+='<div class="wb-note">这一天暂无原文记录。</div>';
